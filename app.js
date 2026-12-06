@@ -611,8 +611,8 @@ async function initializeVeltrix() {
       return;
     }
 
-    db = await openDatabase();
-    await updateVaultGate();
+ await ensureDatabase();
+await updateVaultGate();
   } catch (error) {
     showVaultPanel('setup');
     msg(vaultSetupStatus, error.message || 'Could not initialize local storage.');
