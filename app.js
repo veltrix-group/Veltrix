@@ -309,43 +309,337 @@ function openDatabase() {
   });
 }
 
-let dbPromise = null;
-
-async function ensureDatabase() {
-  if (db) return db;
-
-  if (!dbPromise) {
-    dbPromise = openDatabase()
-      .then(database => {
-        db = database;
-        return database;
-      })
-      .catch(error => {
-        dbPromise = null;
-        throw error;
-      });
-  }
-
-  return dbPromise;
-}
-
-async function dbRequest(storeName, mode, action) {
-  await ensureDatabase();
-
+function dbRequest(storeName, mode, action) {
   return new Promise((resolve, reject) => {
+    if (!db) return reject(Error('Local database is not available.'));
+
     const transaction = db.transaction(storeName, mode);
     const store = transaction.objectStore(storeName);
-    const request = action(store);
+    let request;
+
+    try {
+      request = action(store);
+    } catch (error) {
+      reject(error);
+      return;
+    }
 
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(
-      request.error || Error('Database operation failed.')
-    );
-    transaction.onabort = () => reject(
-      transaction.error || Error('Database transaction aborted.')
-    );
+    request.onerror = () => reject(request.error || Error('Database operation failed.'));
+    transaction.onabort = () => reject(transaction.error || Error('Database transaction aborted.'));
   });
 }
+
+function getAllItems() {
+  return dbRequest('items', 'readonly', store => store.getAll());
+}
+
+function getSetting(key) {
+  return dbRequest('settings', 'readonly', store => store.get(key));
+}
+
+function saveSetting(value) {
+  return dbRequest('settings', 'readwrite', store => store.put(value));
+}
+
+function saveItem(value) {
+  return dbRequest('items', 'readwrite', store => store.put(value));
+}
+
+function deleteItem(id) {
+  return dbRequest('items', 'readwrite', store => store.delete(id));
+}
+
+function randomId() {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x => x.toString(16).padStart(2, '0')).join('')}`;
+}
+
+async function deriveVaultWrappingKey(password, salt) {
+  const material = await crypto.subtle.importKey(
+    'raw',
+    te.encode(password),
+    'PBKDF2',
+    false,
+    ['deriveKey']
+  );
+
+  return crypto.subtle.deriveKey(
+    {
+      name: 'PBKDF2',
+      salt,
+      iterations: 600000,
+      hash: 'SHA-256'
+    },
+    material,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function createVaultKey() {
+  return crypto.subtle.generateKey(
+    { name: 'AES-GCM', length: 256 },
+    true,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function wrapVaultKey(vaultKey, password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const wrappingKey = await deriveVaultWrappingKey(password, salt);
+  const rawVaultKey = await crypto.subtle.exportKey('raw', vaultKey);
+
+  const wrapped = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    wrappingKey,
+    rawVaultKey
+  );
+
+  return {
+    key: VAULT_SETTINGS_KEY,
+    version: 1,
+    salt: b64(salt),
+    iv: b64(iv),
+    wrappedKey: b64(new Uint8Array(wrapped)),
+    created: new Date().toISOString()
+  };
+}
+
+async function unwrapVaultKey(settings, password) {
+  const wrappingKey = await deriveVaultWrappingKey(
+    password,
+    unb64(settings.salt)
+  );
+
+  const rawKey = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: unb64(settings.iv) },
+    wrappingKey,
+    unb64(settings.wrappedKey)
+  );
+
+  return crypto.subtle.importKey(
+    'raw',
+    rawKey,
+    { name: 'AES-GCM' },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function encryptVaultData(value, key) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plain = te.encode(JSON.stringify(value));
+
+  const encrypted = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    key,
+    plain
+  );
+
+  return {
+    iv: b64(iv),
+    data: b64(new Uint8Array(encrypted))
+  };
+}
+
+async function decryptVaultData(record, key) {
+  const plain = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: unb64(record.iv) },
+    key,
+    unb64(record.data)
+  );
+
+  return JSON.parse(td.decode(plain));
+}
+
+async function encryptVaultFile(file, key) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const bytes = await file.arrayBuffer();
+
+  const encrypted = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    key,
+    bytes
+  );
+
+  return {
+    iv: b64(iv),
+    data: b64(new Uint8Array(encrypted))
+  };
+}
+
+async function decryptVaultFile(record, key) {
+  return crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: unb64(record.iv) },
+    key,
+    unb64(record.data)
+  );
+}
+
+const vaultSetupPanel = document.getElementById('vault-setup-panel');
+const vaultUnlockPanel = document.getElementById('vault-unlock-panel');
+const vaultOpenPanel = document.getElementById('vault-open-panel');
+
+const vaultSetupPassword = document.getElementById('vault-setup-password');
+const vaultSetupConfirm = document.getElementById('vault-setup-confirm');
+const vaultUnlockPassword = document.getElementById('vault-unlock-password');
+
+const vaultSetupButton = document.getElementById('vault-setup-button');
+const vaultUnlockButton = document.getElementById('vault-unlock-button');
+const vaultAddButton = document.getElementById('vault-add-button');
+const vaultLockButton = document.getElementById('vault-lock-button');
+
+const vaultFilesInput = document.getElementById('vault-files');
+const vaultFileList = document.getElementById('vault-file-list');
+
+const vaultSetupStatus = document.getElementById('vault-setup-status');
+const vaultUnlockStatus = document.getElementById('vault-unlock-status');
+const vaultOpenStatus = document.getElementById('vault-open-status');
+
+function showVaultPanel(panel) {
+  if (vaultSetupPanel) vaultSetupPanel.hidden = panel !== 'setup';
+  if (vaultUnlockPanel) vaultUnlockPanel.hidden = panel !== 'unlock';
+  if (vaultOpenPanel) vaultOpenPanel.hidden = panel !== 'open';
+}
+
+async function updateVaultGate() {
+  const settings = await getSetting(VAULT_SETTINGS_KEY);
+
+  if (activeVaultKey) {
+    showVaultPanel('open');
+    return;
+  }
+
+  if (settings) {
+    showVaultPanel('unlock');
+  } else {
+    showVaultPanel('setup');
+  }
+}
+
+async function createVault() {
+  const password = vaultSetupPassword?.value || '';
+  const confirmation = vaultSetupConfirm?.value || '';
+
+  if (password.length < 12) {
+    msg(vaultSetupStatus, 'Use a password with at least 12 characters.');
+    return;
+  }
+
+  if (password !== confirmation) {
+    msg(vaultSetupStatus, 'The passwords do not match.');
+    return;
+  }
+
+  try {
+    vaultSetupButton.disabled = true;
+    msg(vaultSetupStatus, 'Creating your personal vault …');
+
+    const vaultKey = await createVaultKey();
+    const settings = await wrapVaultKey(vaultKey, password);
+
+    await saveSetting(settings);
+
+    activeVaultKey = vaultKey;
+    vaultSetupPassword.value = '';
+    vaultSetupConfirm.value = '';
+
+    msg(vaultSetupStatus, 'Your personal vault is ready.', true);
+    await renderVault();
+    showVaultPanel('open');
+  } catch (error) {
+    msg(vaultSetupStatus, error.message || 'Could not create the vault.');
+  } finally {
+    if (vaultSetupButton) vaultSetupButton.disabled = false;
+  }
+}
+
+async function unlockVault() {
+  const password = vaultUnlockPassword?.value || '';
+
+  if (!password) {
+    msg(vaultUnlockStatus, 'Enter your vault password.');
+    return;
+  }
+
+  try {
+    vaultUnlockButton.disabled = true;
+    msg(vaultUnlockStatus, 'Unlocking your vault …');
+
+    const settings = await getSetting(VAULT_SETTINGS_KEY);
+    if (!settings) throw Error('No personal vault has been created yet.');
+
+    activeVaultKey = await unwrapVaultKey(settings, password);
+    vaultUnlockPassword.value = '';
+
+    await renderVault();
+    showVaultPanel('open');
+    msg(vaultOpenStatus, 'Vault unlocked.', true);
+  } catch {
+    activeVaultKey = null;
+    msg(vaultUnlockStatus, 'Unlock failed. Check your password.');
+  } finally {
+    if (vaultUnlockButton) vaultUnlockButton.disabled = false;
+  }
+}
+
+function lockVault() {
+  activeVaultKey = null;
+  vaultItems = [];
+
+  if (vaultFilesInput) vaultFilesInput.value = '';
+  if (vaultUnlockPassword) vaultUnlockPassword.value = '';
+  if (vaultSetupPassword) vaultSetupPassword.value = '';
+  if (vaultSetupConfirm) vaultSetupConfirm.value = '';
+
+  if (vaultFileList) vaultFileList.replaceChildren();
+
+  showVaultPanel('unlock');
+  updateVaultGate().catch(() => {
+    msg(vaultUnlockStatus, 'Could not check the vault status.');
+  });
+}
+
+async function addVaultFiles() {
+  if (!activeVaultKey) {
+    msg(vaultOpenStatus, 'Unlock your vault first.');
+    return;
+  }
+
+  const files = Array.from(vaultFilesInput?.files || []);
+  if (!files.length) {
+    msg(vaultOpenStatus, 'Choose at least one file.');
+    return;
+  }
+
+  try {
+    vaultAddButton.disabled = true;
+
+    for (const file of files) {
+      if (file.size > VAULT_FILE_LIMIT) {
+        throw Error(`${file.name} is larger than the 100 MB limit.`);
+      }
+
+      const encryptedFile = await encryptVaultFile(file, activeVaultKey);
+      const encryptedMetadata = await encryptVaultData({
+        name: file.name,
+        size: file.size,
+        type: file.type || 'application/octet-stream',
+        created: new Date().toISOString()
+      }, activeVaultKey);
+
+      await saveItem({
+        id: randomId(),
+        vaultId: VAULT_ID,
+        version: 2,
+        encryptedFile,
+        encryptedMetadata
+      });
+    }
 
     vaultFilesInput.value = '';
     msg(vaultOpenStatus, 'Files encrypted and saved in your vault.', true);
@@ -611,8 +905,8 @@ async function initializeVeltrix() {
       return;
     }
 
- await ensureDatabase();
-await updateVaultGate();
+    db = await openDatabase();
+    await updateVaultGate();
   } catch (error) {
     showVaultPanel('setup');
     msg(vaultSetupStatus, error.message || 'Could not initialize local storage.');
