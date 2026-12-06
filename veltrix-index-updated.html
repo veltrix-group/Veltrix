@@ -1,0 +1,500 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="icon" type="image/png" href="logo.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+
+  <title>VELTRIX – Local Tools</title>
+
+  <meta name="description" content="VELTRIX provides local file management and encryption directly on your device.">
+
+  <meta name="robots" content="index, follow">
+
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <div class="shell">
+
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="VELTRIX Overview">
+        <span class="brand-mark">V</span>
+        <span class="brand-copy">
+          <strong>VELTRIX</strong>
+          <small>LOCAL VAULT</small>
+        </span>
+      </a>
+
+      <div class="nav-caption">NAVIGATION</div>
+
+      <button class="nav-item active" data-view="home">
+        <span class="nav-symbol">⌂</span> Overview
+      </button>
+
+      <button class="nav-item" data-view="vault">
+        <span class="nav-symbol">▣</span> Encryption
+      </button>
+
+      <button class="nav-item" data-view="text-lock">
+        <span class="nav-symbol">⌁</span> TEXT LOCK
+      </button>
+
+      <button class="nav-item" data-view="safe">
+        <span class="nav-symbol">▤</span> Vault
+      </button>
+
+      <button class="nav-item" data-view="privacy">
+        <span class="nav-symbol">◈</span> Security & Information
+      </button>
+
+      
+      <div class="sidebar-bottom">
+        <span class="status-dot"></span>
+        <div>
+          <strong>Local only</strong>
+          <small>No cloud connection</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">PERSONAL VAULT</div>
+          <h1 id="page-title">Overview</h1>
+        </div>
+
+        <div class="top-actions">
+          
+
+          <div class="local-badge">
+            <span class="status-dot"></span>
+            STORED LOCALLY ON THIS DEVICE
+          </div>
+        </div>
+      </header>
+
+      <!-- HOME -->
+      <section class="view active" id="view-home">
+
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow hero-eyebrow">VELTRIX / PRIVATE SPACE</div>
+
+            <h2>Your files.<br><em>Your control.</em></h2>
+
+            <p>
+              A private file vault that encrypts files directly in your
+              browser. No account. No cloud.
+              Your original files remain untouched.
+            </p>
+
+            <button class="button button-primary" data-go="vault">
+              Open File Vault <span>↗</span>
+            </button>
+          </div>
+
+          <div class="hero-art" aria-hidden="true">
+            <div class="halo halo-a"></div>
+            <div class="halo halo-b"></div>
+            <div class="orbit"></div>
+            <div class="gem"><span>V</span></div>
+            <div class="spark spark-a"></div>
+            <div class="spark spark-b"></div>
+          </div>
+
+          <div class="hero-foot">
+            <span>01</span>
+            <span class="hero-line"></span>
+            <span>LOCAL-FIRST SECURITY</span>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">YOUR SYSTEM</div>
+            <h3>Simple. Local. Encrypted.</h3>
+          </div>
+          <span class="quiet">No registration required</span>
+        </div>
+
+        <div class="feature-grid">
+
+          <button class="feature-card" data-go="vault">
+            <span class="feature-icon">▣</span>
+            <span class="feature-tag">01 / FILES</span>
+            <h4>File Vault</h4>
+            <p>Encrypt a file or restore it using your password.</p>
+            <span class="card-arrow">↗</span>
+          </button>
+
+          <div class="feature-card static-card">
+            <span class="feature-icon">⌘</span>
+            <span class="feature-tag">02 / ENCRYPTION</span>
+            <h4>AES-256-GCM</h4>
+            <p>Authenticated encryption with password-based key derivation.</p>
+            <span class="card-footnote">Browser Web Crypto API</span>
+          </div>
+
+          <div class="feature-card static-card">
+            <span class="feature-icon">◈</span>
+            <span class="feature-tag">03 / PRIVACY</span>
+            <h4>On Your Device</h4>
+            <p>File contents are never uploaded to a VELTRIX server.</p>
+            <span class="card-footnote">Can be used offline after loading</span>
+          </div>
+
+        </div>
+
+        <footer>
+          VELTRIX <span>•</span> LOCAL VAULT
+          <span class="footer-right">BUILD 1.0</span>
+        </footer>
+      </section>
+
+      <!-- ENCRYPTION -->
+      <section class="view" id="view-vault">
+
+        <div class="page-intro">
+          <div>
+            <div class="eyebrow">PRIVATE STORAGE</div>
+            <h2>File Vault</h2>
+            <p>
+              Create an encrypted <strong>.vltx</strong> copy
+              or decrypt a file you have previously created with VELTRIX.
+            </p>
+          </div>
+          <div class="intro-icon">▣</div>
+        </div>
+
+        <div class="vault-grid">
+
+          <article class="panel">
+            <div class="panel-title">
+              <span class="step-number">01</span>
+              <div>
+                <h3>Encrypt a File</h3>
+                <p>Select the file you want to protect.</p>
+              </div>
+            </div>
+
+            <label for="encrypt-file">File</label>
+            <input id="encrypt-file" type="file">
+
+            <label for="encrypt-password">Password</label>
+            <input id="encrypt-password" type="password"
+                   autocomplete="new-password"
+                   placeholder="At least 12 characters"
+                   minlength="12">
+
+            <div class="password-hint">
+              Use a long, unique password.
+            </div>
+
+            <button id="encrypt-button"
+                    class="button button-primary button-full">
+              <span>Encrypt & Download</span>
+              <span>↓</span>
+            </button>
+
+            <div id="encrypt-status"
+                 class="status-message"
+                 role="status"
+                 aria-live="polite"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title">
+              <span class="step-number step-muted">02</span>
+              <div>
+                <h3>Decrypt a File</h3>
+                <p>Restore your original file using your password.</p>
+              </div>
+            </div>
+
+            <label for="decrypt-file">VELTRIX File (.vltx)</label>
+            <input id="decrypt-file" type="file"
+                   accept=".vltx,application/octet-stream">
+
+            <label for="decrypt-password">Password</label>
+            <input id="decrypt-password" type="password"
+                   autocomplete="current-password"
+                   placeholder="Enter your password">
+
+            <div class="password-hint">
+              Only the selected file is processed.
+            </div>
+
+            <button id="decrypt-button"
+                    class="button button-secondary button-full">
+              <span>Decrypt & Download</span>
+              <span>↓</span>
+            </button>
+
+            <div id="decrypt-status"
+                 class="status-message"
+                 role="status"
+                 aria-live="polite"></div>
+          </article>
+
+        </div>
+
+        <div class="processing-note">
+          <span>◈</span>
+          Processing takes place directly in your browser.
+          No network connection is required to encrypt
+          or decrypt files.
+        </div>
+      </section>
+
+      <!-- TEXT LOCK -->
+      <section class="view" id="view-text-lock">
+
+        <div class="page-intro">
+          <div>
+            <div class="eyebrow">VELTRIX / TEXT LOCK</div>
+            <h2>Encrypt Text</h2>
+            <p>Encrypt short messages directly in your browser.</p>
+          </div>
+          <div class="intro-icon">⌁</div>
+        </div>
+
+        <div class="vault-grid">
+
+          <article class="panel">
+            <div class="panel-title">
+              <span class="step-number">01</span>
+              <div>
+                <h3>Encrypt Text</h3>
+                <p>Protect your message with a password.</p>
+              </div>
+            </div>
+
+            <label for="text-lock-input">Your Text</label>
+            <textarea id="text-lock-input" rows="6"
+              placeholder="Write your message here ..."></textarea>
+
+            <label for="text-lock-encrypt-password">Encryption Password</label>
+            <input id="text-lock-encrypt-password" type="password"
+              placeholder="At least 12 characters" minlength="12">
+
+            <button id="text-lock-encrypt-button"
+              class="button button-primary button-full">
+              Encrypt Text
+            </button>
+
+            <label for="text-lock-encrypted-output">Encrypted Text</label>
+            <textarea id="text-lock-encrypted-output" rows="6"
+              placeholder="Your encrypted result will appear here ..." readonly></textarea>
+
+            <button id="text-lock-copy-button"
+              class="button button-secondary button-full" type="button">
+              Copy Text
+            </button>
+
+            <div id="text-lock-encrypt-status"
+              class="status-message" role="status"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title">
+              <span class="step-number step-muted">02</span>
+              <div>
+                <h3>Decrypt Text</h3>
+                <p>Restore your original message.</p>
+              </div>
+            </div>
+
+            <label for="text-lock-cipher-input">Encrypted Text</label>
+            <textarea id="text-lock-cipher-input" rows="6"
+              placeholder="Paste encrypted text here ..."></textarea>
+
+            <label for="text-lock-decrypt-password">Password</label>
+            <input id="text-lock-decrypt-password" type="password"
+              placeholder="Enter your password">
+
+            <button id="text-lock-decrypt-button"
+              class="button button-secondary button-full">
+              Decrypt Text
+            </button>
+
+            <label for="text-lock-decrypted-output">Decrypted Text</label>
+            <textarea id="text-lock-decrypted-output" rows="6"
+              placeholder="Your message will appear here ..." readonly></textarea>
+
+            <div id="text-lock-decrypt-status"
+              class="status-message" role="status"></div>
+          </article>
+
+        </div>
+
+        <div class="processing-note">
+          <span>◈</span>
+          Your messages are processed locally in your browser.
+        </div>
+
+      </section>
+
+      <!-- PERSONAL VAULT -->
+      <section class="view" id="view-safe">
+        <div class="page-intro">
+          <div>
+            <div class="eyebrow">PRIVATE FILE STORAGE</div>
+            <h2>Your Personal Vault</h2>
+            <p>Your files stay encrypted on this device. Set one password and use it to unlock your personal vault.</p>
+          </div>
+          <div class="intro-icon">▤</div>
+        </div>
+
+        <div class="panel vault-manager" id="vault-setup-panel" hidden>
+          <div class="panel-title">
+            <span class="step-number">01</span>
+            <div>
+              <h3>Create your personal vault</h3>
+              <p>Choose a strong password. It cannot be recovered if you forget it.</p>
+            </div>
+          </div>
+          <label for="vault-setup-password">Create password</label>
+          <input id="vault-setup-password" type="password" autocomplete="new-password" minlength="12" placeholder="At least 12 characters">
+          <label for="vault-setup-confirm">Confirm password</label>
+          <input id="vault-setup-confirm" type="password" autocomplete="new-password" minlength="12" placeholder="Repeat your password">
+          <button id="vault-setup-button" class="button button-primary button-full">Create personal vault</button>
+          <div id="vault-setup-status" class="status-message" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="panel vault-manager" id="vault-unlock-panel" hidden>
+          <div class="panel-title">
+            <span class="step-number">01</span>
+            <div>
+              <h3>Unlock your vault</h3>
+              <p>Enter your personal vault password to access your files.</p>
+            </div>
+          </div>
+          <label for="vault-unlock-password">Vault password</label>
+          <input id="vault-unlock-password" type="password" autocomplete="current-password" placeholder="Your personal password">
+          <button id="vault-unlock-button" class="button button-primary button-full">Unlock vault</button>
+          <div id="vault-unlock-status" class="status-message" role="status" aria-live="polite"></div>
+        </div>
+
+        <div id="vault-open-panel" hidden>
+          <div class="section-head vault-list-head">
+            <div>
+              <div class="eyebrow">PRIVATE STORAGE</div>
+              <h3>Your stored files</h3>
+            </div>
+            <button id="vault-lock-button" class="button button-secondary">Lock vault</button>
+          </div>
+
+          <div class="panel vault-manager">
+            <div class="panel-title">
+              <span class="step-number">02</span>
+              <div>
+                <h3>Add files</h3>
+                <p>Files are encrypted before they are saved in this browser.</p>
+              </div>
+            </div>
+            <label for="vault-files">Select files</label>
+            <input id="vault-files" type="file" multiple>
+            <button id="vault-add-button" class="button button-primary button-full">Encrypt & save to vault <span>＋</span></button>
+            <div id="vault-open-status" class="status-message" role="status" aria-live="polite"></div>
+          </div>
+
+          <div id="vault-file-list" class="safe-list">
+            <div class="empty-state">Your vault is empty. Add a file to get started.</div>
+          </div>
+        </div>
+
+        <div class="processing-note">
+          <span>◈</span>
+          File contents and file names are encrypted in local browser storage. Clearing browser data can permanently delete your vault. If you forget your password, VELTRIX cannot recover it.
+        </div>
+      </section>
+
+      <!-- PRIVACY -->
+      <section class="view" id="view-privacy">
+
+        <div class="page-intro">
+          <div>
+            <div class="eyebrow">DEVICE & PRIVACY</div>
+            <h2>Security & Information</h2>
+            <p>An overview of the key features of VELTRIX.</p>
+          </div>
+          <div class="intro-icon">◈</div>
+        </div>
+
+        <div class="info-list">
+
+          <article>
+            <span class="info-check">✓</span>
+            <div>
+              <h3>Local Processing</h3>
+              <p>The selected file is processed directly in your browser and is not sent to a VELTRIX server.</p>
+            </div>
+          </article>
+
+          <article>
+            <span class="info-check">✓</span>
+            <div>
+              <h3>AES-256-GCM</h3>
+              <p>File contents are protected using authenticated AES-GCM encryption.</p>
+            </div>
+          </article>
+
+          <article>
+            <span class="info-check">✓</span>
+            <div>
+              <h3>Password-Based Key</h3>
+              <p>PBKDF2-SHA-256 and a random salt derive the encryption key from your password.</p>
+            </div>
+          </article>
+
+          <article>
+            <span class="info-check">✓</span>
+            <div>
+              <h3>Simple File Export</h3>
+              <p>Encrypted and restored files are saved as downloads. Your selected original file remains unchanged.</p>
+            </div>
+          </article>
+
+
+
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- GLOBAL FOOTER -->
+  <footer class="veltrix-footer">
+
+    <div class="footer-brand">
+      <span class="footer-logo">VELTRIX</span>
+      <span class="footer-tagline">Privacy. Control. Freedom.</span>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 VELTRIX. All rights reserved.</span>
+      <span>Designed for privacy.</span>
+    </div>
+
+    <p>
+      <a href="dateien-verschluesseln.html">
+        Learn more about encrypting files with VELTRIX
+      </a>
+    </p>
+
+  </footer>
+
+</body>
+</html>
